@@ -13,8 +13,10 @@ Independent companion app for Hevy. Not made or endorsed by Hevy.
 ## What it does
 Swole Panda draws your past 7 days of training as a body. Each muscle grows with its sets, so a week of bench press and curls gives you huge arms on two little sticks.
 
-- **It keeps your schedule.** You choose your training days and times. It waits at the door, and goes to bed if you have not trained two hours later. After some days without training, it gets sick. One workout cures it.
+- **It keeps your schedule.** You choose your training days and times. It waits at the door, and goes to bed if you have not trained two hours later. After some days without training, it gets sick. One workout cures it. It moves differently in every state: it waves, lifts, looks around, taps its foot, flexes, snores or shivers.
 - **It wears your PRs.** A set that beats everything you logged before puts a medal around its neck and on the wall for 7 days.
+- **It has a room to decorate.** Training days and PRs earn bamboo, which buys walls, rugs, lights, a duck and more. Five training days a week count at most, so rest days cost nothing. Bamboo cannot be bought.
+- **You can share it** as a story or a post, with or without your numbers.
 - **It writes to you**, if you let it: at training time, at bedtime, after a workout, and with a random thought now and then.
 - **It has an album**, with the body you had at the end of each of the past 12 weeks.
 

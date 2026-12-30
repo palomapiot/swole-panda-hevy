@@ -11,7 +11,7 @@ export function Share({ app, card }) {
   const save = () => { const a = document.createElement('a'); a.href = pic.url; a.download = pic.file.name; a.click(); app.toast('Picture saved'); };
   const copy = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pic.blob })]); app.toast('Picture copied'); } catch { app.toast('This browser could not copy it. Save it instead.'); } };
   return html`<${Top} title=${`Share ${card.name}`} onBack=${app.close}/><div class="wrap page"><${Pick} label="Picture size" value=${size} options=${[['story', 'Story'], ['post', 'Post or chat']]} onPick=${setSize}/>
-    <div class="preview" aria-busy=${!pic}>${pic && html`<img src=${pic.url} alt=${`${card.name}, as it will look when you share it`}/>`}</div>
+    <div class="preview" aria-busy=${!pic}>${pic && html`<img src=${pic.url} alt=${`${card.name}, as it will look when you share it`}/>`}${!pic && html`<p class="soft" role="status">Making the picture…</p>`}</div>
     <div class="card"><label class="check"><input type="checkbox" checked=${numbers} onChange=${(e) => setNumbers(e.target.checked)}/><span><b>Show my sets and PRs</b><br/><span class="soft small">Off shows only the panda, its medals and what it says.</span></span></label></div>
     ${(can || (!pic && navigator.canShare)) && html`<button class="btn main big-btn" disabled=${!pic} onClick=${share}>${I(ICON.share)}Share</button>`}<div class="row"><button class=${`btn grow ${pic && !can ? 'main' : ''}`} disabled=${!pic} onClick=${save}>Save picture</button>${canCopy && html`<button class="btn grow" disabled=${!pic} onClick=${copy}>Copy picture</button>`}</div></div>`;
 }

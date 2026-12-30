@@ -9,7 +9,7 @@ function rows(x, t, width) { const out = ['']; for (const w of t.split(' ')) { c
 export const facts = ({ ps, won }) => { const top = ps.filter((p) => p.sets).sort((a, b) => b.sets - a.sets).slice(0, 3); return [top.length ? `Sets in 7 days: ${top.map((p) => `${p.name.toLowerCase()} ${p.sets}`).join(', ')}` : 'My past 7 days: pure fluff', won.length ? `${won.length} ${won.length === 1 ? 'PR' : 'PRs'}. ${won[0].name.length > 30 ? `${won[0].name.slice(0, 28).trim()}…` : won[0].name}: ${won[0].text}` : '']; };
 export async function poster(size, card, numbers, site) {
   const [W, H] = SIZES[size], c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); await Promise.all([800, 600].map((v) => document.fonts.load(`${v} 60px Figtree`)));
-  const inner = scene(card.g, card.mood, card.at, card.won.map((p) => p.metal)), [sets, pr] = numbers ? facts(card) : ['', ''], by = 'Swole Panda, with data from my Hevy log';
+  const inner = scene(card.g, card.mood, card.at, card.won.map((p) => p.metal), { ...card.room, lift: size === 'story' ? -150 : 0 }), [sets, pr] = numbers ? facts(card) : ['', ''], by = 'Swole Panda, with data from my Hevy log';
   if (size === 'story') { // Text stays clear of the top and bottom, where the apps put their own buttons.
     await draw(x, inner, '-215 -185 430 764.44', W, H); const ink = DARK.includes(card.mood) ? '#fff' : '#3a1d14'; x.textAlign = 'center'; fit(x, card.name, 104, 800, W / 2, 268, 900, ink);
     x.font = `600 44px ${FONT}`; rows(x, card.says, 860).slice(0, 2).forEach((t, i) => x.fillText(t, W / 2, 338 + i * 54));
