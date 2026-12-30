@@ -1,0 +1,27 @@
+import './port.mjs'; // default-port
+import { fileURLToPath } from 'node:url';
+import { createApp, fail, text } from './core.mjs'; import { store } from './db.mjs'; import { seed } from './mock.mjs'; import { publicKey, cleanSub, notify } from './push.mjs';
+import { SICK, nextEvent, holds, note, prs, zone } from '../public/buddy.js';
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/, ALL = { time: true, bed: true, done: true, hi: true };
+// Sends a random message and remembers the last few, so they do not repeat.
+const say = async (id, kind) => { const u = store.user(id), m = note(kind, u.buddy.name, u.said); const sent = await notify(id, m); store.patchUser(id, { said: [...(u.said ?? []), m.body].slice(-20) }); return sent; };
+// Works out the next notification and keeps only its moment and kind.
+const plan = (id, from = Date.now()) => { const u = store.user(id), e = u?.buddy && u.push?.length && !u.demo ? nextEvent(store.workouts(id), { ...u.buddy, notify: { ...ALL, ...u.notify } }, from) : null; if (u) store.patchUser(id, { next: e, nextAt: e?.at ?? null }); };
+export const app = createApp({ name: 'Swole Panda', seed, conf: { push: publicKey }, extra: (u) => ({ buddy: u.buddy ?? null, notify: { ...ALL, ...u.notify }, units: u.units ?? {} }),
+  onDue: async (id) => { const u = store.user(id), e = u.next, now = Date.now(); if (e && now - e.at < 45 * 6e4 && holds(e, store.workouts(id))) await say(id, e.kind); plan(id, Math.max(now, e?.at ?? 0)); },
+  // Only for a workout that has just ended, not for old ones added or read later.
+  onWorkout: async (id, w, seen) => { const u = store.user(id); if (!seen && u.buddy && u.push?.length && { ...ALL, ...u.notify }.done && Date.now() - new Date(w.end_time) < 6 * 36e5) await say(id, prs(store.workouts(id), u.templates ?? {}).some((p) => p.w === w.id) ? 'pr' : 'done'); plan(id); },
+  routes: {
+    // What we keep from the person: the panda's name, when they usually train, and which notifications they want.
+    'POST /api/buddy': (u, b) => {
+      const days = [...new Set(Array.isArray(b.days) ? b.days : [])].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort(), name = text(b.name, 16);
+      if (!name) throw fail(400, 'Give your panda a name.'); if (!days.length) throw fail(400, 'Choose at least one day.');
+      const own = b.times && typeof b.times === 'object' ? Object.fromEntries(days.filter((d) => Object.hasOwn(b.times, d)).map((d) => [d, b.times[d]])) : {}; if (![b.time, ...Object.values(own)].every((t) => typeof t === 'string' && CLOCK.test(t))) throw fail(400, 'Choose a time.');
+      store.patchUser(u.id, { buddy: { name, days, time: b.time, ...(Object.keys(own).length && { times: own }), sick: SICK.includes(b.sick) ? b.sick : 10, tz: zone(b.tz) ?? u.buddy?.tz ?? 'UTC' } }); plan(u.id); },
+    'POST /api/notify': (u, b) => { store.patchUser(u.id, { notify: Object.fromEntries(Object.keys(ALL).map((k) => [k, b[k] !== false])) }); plan(u.id); },
+    'POST /api/push': (u, b) => { const s = cleanSub(b); if (!s) throw fail(400, 'This browser’s notifications are not supported.'); const l = (u.push ?? []).filter((x) => x.endpoint !== s.endpoint); if (l.length >= 5) throw fail(400, 'Too many devices. Turn notifications off on one of them first.'); store.patchUser(u.id, { push: [...l, s], ...(u.buddy && zone(b.tz) && { buddy: { ...u.buddy, tz: zone(b.tz) } }) }); plan(u.id); },
+    'DELETE /api/push': (u, b) => { store.patchUser(u.id, { push: (u.push ?? []).filter((x) => x.endpoint !== String(b.endpoint)) }); plan(u.id); },
+    'POST /api/push/test': async (u) => { if (!u.buddy) throw fail(400, 'Name your panda first.'); if (!(await say(u.id, 'hi'))) throw fail(502, 'The test did not go through. Turn notifications off and on again.'); },
+  } });
+export const server = app.server;
+if (process.argv[1] === fileURLToPath(import.meta.url)) app.listen();

@@ -1,0 +1,2 @@
+{ "name": "swole-panda", "version": "1.0.0", "private": true, "type": "module", "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --env-file-if-exists=.env server/app.mjs", "timer": "node timer.mjs", "test": "node --test test/core.test.mjs test/buddy.test.mjs" } }
