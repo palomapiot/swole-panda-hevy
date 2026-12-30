@@ -30,6 +30,6 @@ export const viewOf = (r, night) => VIEW[r.view]?.(night) ?? '';
 // Behind the panda. At night everything but the lamps gets darker.
 const night = (t, id) => (t ? `<filter id="${id}"><feColorMatrix values=".6 0 0 0 0 0 .62 0 0 0 0 0 .78 0 0 0 0 0 1 0"/></filter><g filter="url(#${id})">${t}</g>` : '');
 // Tall pictures hang the ceiling things higher, above the text.
-const up = (r, t) => `<g transform="translate(0 ${r.lift ?? 0})">${t}</g>`;
+const up = (r, t) => `<g class="ceil" transform="translate(0 ${r.lift ?? 0})">${t}</g>`;
 export const behind = (r, dim) => { const t = `${RUG[r.rug] ?? ''}${LEFT[r.left] ? `<g transform="translate(10 0)">${LEFT[r.left]}</g>` : ''}${RIGHT[r.right] ?? ''}${r.friend === 'pigeon' ? `<g class="${dim ? '' : 'peck'}">${PIGEON}</g>` : ''}${r.top === 'flags' ? up(r, TOP.flags) : ''}`; return `${dim ? night(t, 'dark-a') : t}${r.right === 'speaker' && !dim ? NOTE : ''}${r.top !== 'flags' && TOP[r.top] ? up(r, TOP[r.top]) : ''}`; };
 export const front = (r, dim) => (r.friend !== 'duck' ? '' : dim ? night(DUCK, 'dark-b') : `<g class="waddle">${DUCK}</g>`);

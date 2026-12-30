@@ -18,6 +18,7 @@ Swole Panda draws your past 7 days of training as a body. Each muscle grows with
 - **It has a room to decorate.** Training days and PRs earn bamboo, which buys walls, rugs, lights, a duck and more. Five training days a week count at most, so rest days cost nothing. Bamboo cannot be bought.
 - **You can share it** as a story or a post, with or without your numbers.
 - **It writes to you**, if you let it: at training time, at bedtime, after a workout, and with a random thought now and then.
+- **It trains when you ask.** Pull-ups, squats, curls, presses and jumping jacks. The more you train a muscle, the more reps it does. With a muscle you skipped, it shakes and gives up.
 - **It has an album**, with the body you had at the end of each of the past 12 weeks.
 
 It only reads from Hevy. Fixed rules, no AI, and nobody is compared with anybody else.

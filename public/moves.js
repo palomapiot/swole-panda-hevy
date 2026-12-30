@@ -1,0 +1,26 @@
+// The exercises the panda can do. Each one says where the hands, elbows and legs are at p, from 0 (start) to 1 (hardest point).
+const mix = (a, b, t) => a + (b - a) * t, dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+// The elbow, from the shoulder, the hand and the length of both bones. It points out and down.
+export function elbow(S, H, L) { const d = Math.min(dist(S, H), 2 * L - 0.01) || 0.01, h = Math.sqrt(L * L - (d * d) / 4), x = (S[0] + H[0]) / 2, y = (S[1] + H[1]) / 2, nx = (-(H[1] - S[1]) / d) * h, ny = ((H[0] - S[0]) / d) * h; return [[x + nx, y + ny], [x - nx, y - ny]].sort((a, b) => b[0] + b[1] - a[0] - a[1])[0]; }
+const plate = (x, h, w = 13) => `<rect x="${x - w / 2}" y="${-h}" width="${w}" height="${2 * h}" rx="5" fill="#3d4650"/>`, rod = (w) => `<path d="M${-w} 0H${w}" stroke="#9aa4ae" stroke-width="7" stroke-linecap="round"/>`;
+const bell = (v) => `<g transform="scale(${(0.72 + 0.4 * v).toFixed(2)})">${rod(30)}${plate(-29, 17)}${plate(29, 17)}${plate(-40, 11, 9)}${plate(40, 11, 9)}</g>`;
+const avg = (g, l) => l.reduce((a, m) => a + (g[m] ?? 0), 0) / l.length;
+export const BAR = 48, RACK = `<g fill="#59646f"><rect x="-206" y="${BAR - 8}" width="13" height="350" rx="4"/><rect x="193" y="${BAR - 8}" width="13" height="350" rx="4"/><rect x="-222" y="388" width="45" height="10" rx="4"/><rect x="177" y="388" width="45" height="10" rx="4"/></g><path d="M-200 ${BAR}H200" stroke="#9aa4ae" stroke-width="8" stroke-linecap="round"/>`;
+export const MOVES = {
+  pull: { name: 'Pull-ups', of: (g) => avg(g, ['lats', 'upper_back', 'biceps']), rack: true, at: (S, p) => { const dy = mix(-14, -112, p), x = Math.max(120, S[0] + 48), H = [x, BAR - dy], L = dist(S, [x, BAR + 14]) / 2 + 1; return { dy, H, E: elbow(S, H, L), behind: true }; }, good: ['My back has its own postcode now.', 'The bar said thank you.'], bad: ['I hung there with a lot of personality.', 'I was only checking the ceiling.'] },
+  squat: { name: 'Squats', of: (g) => avg(g, ['quadriceps', 'glutes', 'hamstrings']), at: (S, p, v) => { const H = [Math.max(108, S[0] + 38), 181], h = 20 + 20 * v; return { drop: 38 * p, H, E: elbow(S, H, Math.max(36, dist(S, H) / 2 + 6)), behind: true, back: `<g transform="translate(0 181)">${rod(190)}${plate(-160, h)}${plate(160, h)}${plate(-175, h * 0.7, 10)}${plate(175, h * 0.7, 10)}</g>` }; }, good: ['The floor and I are close friends now.', 'Stairs are scared of me.'], bad: ['My legs asked to speak to a manager.', 'I went down. The rest is a private matter.'] },
+  curl: { name: 'Curls', of: (g) => avg(g, ['biceps', 'forearms']), at: (S, p, v) => { const E = [S[0] + 20, 230], a = mix(1.62, -1.15, p); return { E, H: [E[0] + 45 * Math.cos(a), E[1] + 45 * Math.sin(a)], hold: bell(v) }; }, good: ['Careful, these arms are for looking only.', 'I need wider doors.'], bad: ['It is the dumbbell. It has grown.', 'I will finish the set tomorrow. Or in spring.'] },
+  press: { name: 'Shoulder press', of: (g) => avg(g, ['shoulders', 'triceps']), at: (S, p, v) => { const x = Math.max(128, S[0] + 54), H = [x, mix(166, 66, p)]; return { H, E: elbow(S, H, dist(S, [x, 66]) / 2 + 1), hold: bell(v), behind: true }; }, good: ['The ceiling is nervous.', 'I could hold up this house.'], bad: ['Up is further than I remember.', 'Gravity is strong today.'] },
+  jack: { name: 'Jumping jacks', of: (g) => Math.max(g.cardio > 0 ? 0.7 : 0, g.calves ?? 0), at: (S, p) => { const a = mix(1.3, -0.72, p), q = [Math.cos(a), Math.sin(a)]; return { dy: -20 * Math.sin(Math.PI * p), spread: 24 * p, E: [S[0] + 46 * q[0], S[1] + 46 * q[1]], H: [S[0] + 90 * q[0], S[1] + 90 * q[1]] }; }, good: ['I am not out of breath. I am resting loudly.', 'My tail did most of the work.'], bad: ['Two seconds of cardio. Write that down.', 'I saw my ancestors. They were napping.'] } };
+export const SICK_LINE = 'The doctor said no. One workout from you and I am back.';
+export const WEAK = 0.25;
+// A set, worked out from how much the muscles were trained: how many reps, how fast, and whether the last one fails.
+export function plan(k, g) { const v = Math.min(1, MOVES[k].of(g)), reps = 2 + Math.round(6 * v), rep = (k === 'jack' ? 0.95 : 1.75) - (k === 'jack' ? 0.25 : 0.6) * v, fail = v < WEAK, a = 0.6, b = a + reps * rep, c = b + (fail ? 1.9 : 0); return { v, reps, rep, fail, a, b, c, end: c + 1.7 }; }
+// What to draw at a moment of the set. zoom goes from the normal room (0) to one with space for the bar (1).
+export function moment(s, t) {
+  const zoom = Math.max(0, Math.min(1, t / 0.45, (s.end - t) / 0.45)), z = zoom * zoom * (3 - 2 * zoom), weak = Math.max(0, 1 - s.v / 0.5);
+  if (t < s.a) return { z, p: 0, rep: 0, face: 'ok', x: 0 };
+  if (t < s.b) { const u = (t - s.a) / s.rep, p = 0.5 - 0.5 * Math.cos(2 * Math.PI * u); return { z, p, rep: Math.min(s.reps, Math.floor(u + 0.5)), face: p > 0.35 && s.v < 0.6 ? 'push' : 'ok', x: p > 0.35 ? 1.8 * weak * Math.sin(t * 55) : 0 }; }
+  if (t < s.c) { const u = t - s.b, p = u < 0.6 ? 0.42 * (u / 0.6) : u < 1.5 ? 0.42 + 0.03 * Math.sin(u * 9) : 0.42 * Math.max(0, 1 - (u - 1.5) / 0.25); return { z, p, rep: s.reps, face: 'push', x: u < 1.5 ? 3 * Math.sin(t * 60) : 0, stuck: true }; }
+  return { z, rep: s.reps, done: true, face: s.fail ? 'wait' : 'proud' };
+}
